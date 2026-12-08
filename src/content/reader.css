@@ -1,0 +1,203 @@
+:host {
+  all: initial;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+.app {
+  --bg: #14110f;
+  --panel: #1b1714;
+  --line: #322a23;
+  --text: #ddd4c5;
+  --muted: #9a8f80;
+  --accent: #c8a86b;
+  --new: #74d680;
+  --change: #f5a652;
+  --fix: #86aed1;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.75 "Segoe UI", "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+}
+
+button, input { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+/* ---------- toolbar ---------- */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.brand { color: var(--accent); font-weight: 600; white-space: nowrap; margin-right: 4px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { background: none; border: 0; padding: 4px 12px; cursor: pointer; color: var(--muted); }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--bg); font-weight: 600; }
+.search { flex: 1 1 220px; min-width: 160px; max-width: 420px; position: relative; }
+.search input {
+  width: 100%;
+  padding: 5px 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  outline: none;
+}
+.search input:focus { border-color: var(--accent); }
+.hits { color: var(--muted); font-size: 13px; white-space: nowrap; min-width: 4em; }
+.chips { display: inline-flex; gap: 6px; }
+.chip {
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 12px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--kind);
+}
+.chip[aria-pressed="true"] { background: var(--kind); color: var(--bg); border-color: var(--kind); font-weight: 600; }
+.chip.k-new, .item.k-new { --kind: var(--new); }
+.chip.k-change, .item.k-change { --kind: var(--change); }
+.chip.k-fix, .item.k-fix { --kind: var(--fix); }
+.spacer { flex: 1 1 0; }
+.btn {
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover, .chip:hover, .seg button:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+
+/* ---------- translation status ---------- */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 16px;
+  background: #221c17;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.status.error { color: #f0907f; }
+.status progress { width: 180px; height: 6px; accent-color: var(--accent); }
+
+/* ---------- layout ---------- */
+.body { display: grid; grid-template-columns: 280px 1fr; min-height: 0; }
+.toc {
+  overflow-y: auto;
+  padding: 16px 8px 40px 12px;
+  border-right: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.toc ul { list-style: none; margin: 0; padding: 0; }
+.toc ul ul { margin-left: 12px; border-left: 1px solid var(--line); }
+.toc a {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  color: var(--muted);
+  text-decoration: none;
+  cursor: pointer;
+}
+.toc a:hover { color: var(--text); background: #25201b; }
+.toc a.active { color: var(--accent); background: #2a231c; }
+.toc .lvl1 > a { color: var(--text); font-weight: 600; }
+.toc .n { color: var(--accent); font-variant-numeric: tabular-nums; }
+
+main { overflow-y: auto; padding: 8px 40px 120px; }
+.content { max-width: 920px; margin: 0 auto; }
+
+/* ---------- sections ---------- */
+.sec { scroll-margin-top: 8px; }
+.sec > details > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 0;
+}
+.sec > details > summary::-webkit-details-marker { display: none; }
+.sec > details > summary::before {
+  content: "▸";
+  color: var(--muted);
+  flex: none;
+  width: 1em;
+  transition: transform 0.12s;
+}
+.sec > details[open] > summary::before { transform: rotate(90deg); }
+.h { font-weight: 600; color: var(--accent); }
+.sec[data-level="1"] > details > summary .h { font-size: 26px; line-height: 1.3; color: var(--text); }
+.sec[data-level="2"] { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 10px; }
+.sec[data-level="2"] > details > summary .h { font-size: 20px; }
+.sec[data-level="3"] { margin-top: 10px; }
+.sec[data-level="3"] > details > summary .h { font-size: 16px; color: #d9c08f; }
+.sec .n { color: var(--muted); font-size: 12.5px; }
+.sec-body { padding-left: 1.4em; }
+.sec[data-level="1"] > details > .sec-body { padding-left: 0; }
+
+.para { margin: 8px 0; }
+img { max-width: 100%; height: auto; border-radius: 6px; margin: 8px 0; display: block; }
+a.link { color: var(--accent); }
+
+/* ---------- items ---------- */
+ul.items { list-style: none; margin: 4px 0; padding: 0; }
+ul.items ul.items { margin-left: 22px; }
+.item { margin: 2px 0; }
+.line {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 3px 10px;
+  border-left: 3px solid var(--kind, var(--line));
+  border-radius: 0 4px 4px 0;
+}
+.line:hover { background: #1e1a16; }
+.badge {
+  flex: none;
+  width: 3.2em;
+  text-align: center;
+  font-size: 11.5px;
+  line-height: 1.6;
+  border: 1px solid var(--kind);
+  color: var(--kind);
+  border-radius: 4px;
+}
+.item:not([class*="k-"]) .badge { visibility: hidden; }
+.item.k-new > .line .u, .item.k-change > .line .u { color: color-mix(in srgb, var(--kind) 78%, var(--text)); }
+
+/* ---------- language switching ---------- */
+.u .ja { display: none; }
+.app[data-lang="ja"] .u.has-ja .en { display: none; }
+.app[data-lang="ja"] .u.has-ja .ja { display: inline; }
+/* Side by side: Japanese first, the original underneath. */
+.app[data-lang="both"] .u.has-ja { display: inline-flex; flex-direction: column; }
+.app[data-lang="both"] .u.has-ja .ja { display: block; order: 1; }
+.app[data-lang="both"] .u.has-ja .en { display: block; order: 2; font-weight: 400; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.app[data-lang="both"] .toc .u.has-ja .en { display: none; }
+
+::highlight(poe2rn-hit) { background: #f2d24a; color: #14110f; }
+
+@media (max-width: 900px) {
+  .body { grid-template-columns: 1fr; }
+  .toc { display: none; }
+  main { padding: 8px 16px 80px; }
+}

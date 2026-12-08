@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "PoE2 Release Notes Reader",
+  "version": "0.1.0",
+  "description": "Path of Exile 2 のリリースノートを、階層表示・目次・絞り込み・日本語訳つきで読みやすく表示します。",
+  "permissions": ["storage", "unlimitedStorage"],
+  "host_permissions": [
+    "https://api.anthropic.com/*",
+    "https://poe2db.tw/*",
+    "https://cdn.poe2db.tw/*",
+    "https://poedb.tw/*",
+    "https://cdn.poedb.tw/*"
+  ],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "content_scripts": [
+    {
+      "matches": ["https://pathofexile2.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_ui": { "page": "options.html", "open_in_tab": true }
+}

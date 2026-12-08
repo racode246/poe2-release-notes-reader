@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <title>PoE2 Release Notes Reader — 設定</title>
+    <style>
+      :root { color-scheme: dark; }
+      body { margin: 0; background: #14110f; color: #d8cfc0; font: 15px/1.7 "Segoe UI", "Yu Gothic UI", "Hiragino Sans", sans-serif; }
+      main { max-width: 640px; margin: 40px auto; padding: 0 24px; }
+      h1 { font-size: 20px; color: #c8a86b; font-weight: 600; }
+      h2 { font-size: 15px; margin: 32px 0 8px; color: #c8a86b; font-weight: 600; }
+      label { display: block; margin: 12px 0 4px; }
+      input[type="password"], select { width: 100%; box-sizing: border-box; padding: 8px 10px; background: #1c1815; color: inherit; border: 1px solid #3a322a; border-radius: 6px; font: inherit; }
+      button { padding: 7px 16px; background: #2a231d; color: inherit; border: 1px solid #4a3f33; border-radius: 6px; font: inherit; cursor: pointer; }
+      button:hover { border-color: #c8a86b; }
+      button.primary { background: #c8a86b; color: #14110f; border-color: #c8a86b; font-weight: 600; }
+      .row { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+      .hint { color: #9a8f80; font-size: 13px; margin: 4px 0 0; }
+      #saved, #glossary-status, #cache-status { color: #9a8f80; font-size: 13px; }
+      a { color: #c8a86b; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>PoE2 Release Notes Reader — 設定</h1>
+
+      <h2>日本語訳 (Claude API)</h2>
+      <label for="api-key">Anthropic API キー</label>
+      <input id="api-key" type="password" autocomplete="off" placeholder="sk-ant-..." />
+      <p class="hint">キーはこのブラウザーの拡張機能ストレージにだけ保存し、Claude API への翻訳リクエストにだけ使います。キーは <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Claude Console</a> で作成できます。</p>
+      <label for="model">翻訳に使うモデル</label>
+      <select id="model"></select>
+      <p class="hint">翻訳には API 利用料がかかります。大きなリリースノートほど高くなります。一度翻訳した結果は保存され、再度の料金はかかりません。</p>
+
+      <h2>表示</h2>
+      <label><input id="auto-open" type="checkbox" /> パッチノートを開いたら自動でリーダー表示にする</label>
+
+      <div class="row">
+        <button id="save" class="primary">保存</button>
+        <span id="saved"></span>
+      </div>
+
+      <h2>用語集 (poe2db / poedb)</h2>
+      <div class="row">
+        <button id="refresh-glossary">用語集を再取得</button>
+        <span id="glossary-status"></span>
+      </div>
+
+      <h2>翻訳キャッシュ</h2>
+      <div class="row">
+        <button id="clear-cache">保存済みの翻訳を消去</button>
+        <span id="cache-status"></span>
+      </div>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>
