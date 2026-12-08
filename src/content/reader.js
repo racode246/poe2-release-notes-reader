@@ -3,6 +3,7 @@ import { chunkUnits } from '../lib/chunk.js';
 import { allUnits, buildDoc, markupToInlines } from '../lib/doc.js';
 import { createLightbox } from '../lib/lightbox.js';
 import { filterDoc } from '../lib/filter.js';
+import { hasWrongModifier } from '../lib/modifiers.js';
 import { translationKey } from '../lib/storage-keys.js';
 
 const KIND_LABEL = { new: '新規', change: '変更', fix: '修正' };
@@ -285,7 +286,12 @@ export function openReader({ post, onClose }) {
     await chrome.storage.local.set({ [cacheKey]: ja });
   };
 
-  const pendingUnits = () => units.filter((u) => !ja[u.id] && /[A-Za-z]/.test(u.en));
+  /** Lines translated here in this session: not asked again, even if the wording check still fails. */
+  const retried = new Set();
+  /** Saved lines whose "more / less / increased / reduced" got the wrong Japanese word. */
+  const wrongUnits = () => units.filter((u) => !retried.has(u.id) && hasWrongModifier(u.en, ja[u.id]));
+  const pendingUnits = () =>
+    units.filter((u) => /[A-Za-z]/.test(u.en) && (!ja[u.id] || (!retried.has(u.id) && hasWrongModifier(u.en, ja[u.id]))));
 
   const translate = async () => {
     if (translating) return;
@@ -310,7 +316,10 @@ export function openReader({ post, onClose }) {
           return;
         }
         Object.assign(ja, res.translations);
-        Object.keys(res.translations).forEach(showJa);
+        for (const id of Object.keys(res.translations)) {
+          retried.add(id);
+          showJa(id);
+        }
         await save();
         if (!failure) progress();
       }
@@ -330,12 +339,19 @@ export function openReader({ post, onClose }) {
     if (!left.length) return setStatus('');
     const chars = left.reduce((sum, u) => sum + u.en.length, 0);
     const done = Object.keys(ja).length > 0;
-    setStatus(
-      done
-        ? `未翻訳の行が ${left.length.toLocaleString()} 件あります。`
-        : `この記事はまだ翻訳されていません (約 ${chars.toLocaleString()} 文字、API の利用料がかかります)。`,
-      { action: [done ? '残りを翻訳' : '翻訳を開始', translate] },
-    );
+    const wrong = wrongUnits().length;
+    const missing = left.length - wrong;
+    if (!done) {
+      return setStatus(`この記事はまだ翻訳されていません (約 ${chars.toLocaleString()} 文字、API の利用料がかかります)。`, {
+        action: ['翻訳を開始', translate],
+      });
+    }
+    const parts = [];
+    if (missing) parts.push(`未翻訳の行が ${missing.toLocaleString()} 件`);
+    if (wrong) parts.push(`増加・上昇などの訳語が原文と合わない行が ${wrong.toLocaleString()} 件`);
+    setStatus(`${parts.join('、')}あります (約 ${chars.toLocaleString()} 文字)。`, {
+      action: [missing ? '残りを翻訳' : '訳し直す', translate],
+    });
   };
 
   // ---------- toolbar ----------

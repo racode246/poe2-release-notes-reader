@@ -50,6 +50,7 @@ npm run build
 | `src/lib/providers.js` | 選べるサービス、既定のモデル、設定の読み方 |
 | `src/lib/doc.js` | 本文を「セクション → ブロック → 項目」のモデルに変換する |
 | `src/lib/classify.js` | 英語の書き出しから 新規 / 変更 / 修正 を判定する規則表 |
+| `src/lib/modifiers.js` | 効果の語の訳を固定する (increased = 増加、reduced = 減少、more = 上昇、less = 低下)。保存済みの訳がこれと合わない行を見つけ、訳し直しの対象にする |
 | `src/lib/glossary.js`, `src/lib/poedb.js` | poe2db / poedb の検索用データ (英語版と日本語版) をページ ID で突き合わせて用語集を作る |
 | `src/lib/filter.js` | 絞り込みの判定 |
 | `src/lib/translate-common.js` | 全サービス共通の指示文・送る内容・結果の検査 |
