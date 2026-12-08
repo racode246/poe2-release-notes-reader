@@ -320,7 +320,7 @@ export function openReader({ post, onClose }) {
     setStatus(
       done
         ? `未翻訳の行が ${left.length.toLocaleString()} 件あります。`
-        : `この記事はまだ翻訳されていません (約 ${chars.toLocaleString()} 文字、Claude API の利用料がかかります)。`,
+        : `この記事はまだ翻訳されていません (約 ${chars.toLocaleString()} 文字、API の利用料がかかります)。`,
       { action: [done ? '残りを翻訳' : '翻訳を開始', translate] },
     );
   };

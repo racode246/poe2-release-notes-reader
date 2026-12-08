@@ -1,3 +1,4 @@
+import { buildExport } from './lib/export.js';
 import { PROVIDERS, SETTINGS_KEYS, readSettings } from './lib/providers.js';
 import { TRANSLATION_PREFIX } from './lib/storage-keys.js';
 
@@ -62,6 +63,18 @@ async function init() {
     setTimeout(() => ($('saved').textContent = ''), 2000);
   });
   $('refresh-glossary').addEventListener('click', () => showGlossary(true));
+  $('export-cache').addEventListener('click', async () => {
+    const data = buildExport(await chrome.storage.local.get(null));
+    if (!data.posts.length) {
+      $('cache-status').textContent = '書き出せる翻訳がありません';
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    const link = Object.assign(document.createElement('a'), { href: url, download: 'poe2rn-translations.json' });
+    link.click();
+    URL.revokeObjectURL(url);
+    $('cache-status').textContent = `${data.posts.length} 件の記事の翻訳を書き出しました`;
+  });
   $('clear-cache').addEventListener('click', async () => {
     const all = await chrome.storage.local.get(null);
     await chrome.storage.local.remove(Object.keys(all).filter((k) => k.startsWith(TRANSLATION_PREFIX)));
