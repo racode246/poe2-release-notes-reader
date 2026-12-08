@@ -49,6 +49,48 @@ describe('inline markup', () => {
   });
 });
 
+describe('buildDoc with images inside paragraphs', () => {
+  // The site puts images inside paragraphs, and its src can carry a trailing space.
+  const img = (src) => ({ type: 'image', attrs: { src, alt: null, title: null } });
+  const doc = buildDoc({
+    type: 'doc',
+    content: [
+      h(2, 'New Class'),
+      p(img('https://example.com/a.png ')),
+      p(t('Before the picture.'), img('https://example.com/b.png')),
+      p(img('https://example.com/c.png'), t('After the picture.')),
+      ul(li(p(t('Item with a picture.'), img('https://example.com/d.png')), ul(li(p(t('Nested.')))))),
+      p(t('Last.')),
+    ],
+  });
+  const [section] = doc.sections;
+
+  it('keeps the images, in reading order', () => {
+    expect(section.blocks.slice(0, 5)).toEqual([
+      { type: 'image', src: 'https://example.com/a.png', alt: '' },
+      { type: 'p', unit: { id: 'u1', en: 'Before the picture.' } },
+      { type: 'image', src: 'https://example.com/b.png', alt: '' },
+      { type: 'image', src: 'https://example.com/c.png', alt: '' },
+      { type: 'p', unit: { id: 'u2', en: 'After the picture.' } },
+    ]);
+    const [item] = section.blocks[5].items;
+    expect(item.unit).toEqual({ id: 'u3', en: 'Item with a picture.' });
+    expect(item.blocks[0]).toEqual({ type: 'image', src: 'https://example.com/d.png', alt: '' });
+    expect(item.blocks[1].type).toBe('list');
+  });
+
+  it('does not change unit ids: saved translations are keyed by them', () => {
+    expect(allUnits(doc).map((u) => [u.id, u.en])).toEqual([
+      ['u0', 'New Class'],
+      ['u1', 'Before the picture.'],
+      ['u2', 'After the picture.'],
+      ['u3', 'Item with a picture.'],
+      ['u4', 'Nested.'],
+      ['u5', 'Last.'],
+    ]);
+  });
+});
+
 describe('buildDoc with unknown nodes', () => {
   it('keeps the text of nodes it has no layout for', () => {
     const cell = (text) => ({ type: 'tableCell', content: [p(t(text))] });

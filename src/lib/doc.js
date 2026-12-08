@@ -102,18 +102,36 @@ export function buildDoc(pmDoc) {
   /** @returns {Unit} */
   const unit = (en) => ({ id: `u${unitSeq++}`, en });
 
+  const isImage = (node) => node.type === 'image' && node.attrs?.src;
+  /** @returns {Block} */
+  const imageOf = (node) => ({ type: 'image', src: String(node.attrs.src).trim(), alt: node.attrs.alt ?? '' });
+  /**
+   * The site puts images inside paragraphs. They become blocks of their own: those ahead of the
+   * text go before it, the rest after. The text stays one unit, so unit ids do not depend on images.
+   * @returns {{ before: Block[], after: Block[] }}
+   */
+  const imagesIn = (node) => {
+    const children = node.content ?? [];
+    const firstText = children.findIndex((child) => typeof child.text === 'string');
+    const lead = firstText === -1 ? children.length : firstText;
+    return { before: children.slice(0, lead).filter(isImage).map(imageOf), after: children.slice(lead).filter(isImage).map(imageOf) };
+  };
+
   /** @returns {Block[]} */
   const blocksOf = (nodes, inheritedKind) => {
     const blocks = [];
     for (const node of nodes) {
       const holdsText = (node.content ?? []).some((child) => typeof child.text === 'string');
       if (node.type === 'paragraph' || holdsText) {
+        const { before, after } = imagesIn(node);
         const en = inlinesToMarkup(pmInlines(node));
+        blocks.push(...before);
         if (en.trim()) blocks.push({ type: 'p', unit: unit(en) });
+        blocks.push(...after);
       } else if (node.type === 'bulletList' || node.type === 'orderedList') {
         blocks.push({ type: 'list', items: (node.content ?? []).map((li) => itemOf(li, inheritedKind)) });
-      } else if (node.type === 'image' && node.attrs?.src) {
-        blocks.push({ type: 'image', src: String(node.attrs.src).trim(), alt: node.attrs.alt ?? '' });
+      } else if (isImage(node)) {
+        blocks.push(imageOf(node));
       } else if (node.content) {
         // No layout for this node (quote, table, ...): keep its text rather than dropping it.
         blocks.push(...blocksOf(node.content, inheritedKind));
@@ -128,7 +146,8 @@ export function buildDoc(pmDoc) {
     const lead = first?.type === 'paragraph' ? first : null;
     const itemUnit = unit(lead ? inlinesToMarkup(pmInlines(lead)) : '');
     const kind = classify(lead ? plainText(lead) : '', inheritedKind);
-    return { unit: itemUnit, kind, blocks: blocksOf(lead ? rest : li.content ?? [], kind) };
+    const leadImages = lead ? imagesIn(lead) : { before: [], after: [] };
+    return { unit: itemUnit, kind, blocks: [...leadImages.before, ...leadImages.after, ...blocksOf(lead ? rest : li.content ?? [], kind)] };
   };
 
   /** @type {Section[]} */
