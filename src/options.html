@@ -10,7 +10,7 @@
       h1 { font-size: 20px; color: #c8a86b; font-weight: 600; }
       h2 { font-size: 15px; margin: 32px 0 8px; color: #c8a86b; font-weight: 600; }
       label { display: block; margin: 12px 0 4px; }
-      input[type="password"], select { width: 100%; box-sizing: border-box; padding: 8px 10px; background: #1c1815; color: inherit; border: 1px solid #3a322a; border-radius: 6px; font: inherit; }
+      input[type="password"], input[type="text"], select { width: 100%; box-sizing: border-box; padding: 8px 10px; background: #1c1815; color: inherit; border: 1px solid #3a322a; border-radius: 6px; font: inherit; }
       button { padding: 7px 16px; background: #2a231d; color: inherit; border: 1px solid #4a3f33; border-radius: 6px; font: inherit; cursor: pointer; }
       button:hover { border-color: #c8a86b; }
       button.primary { background: #c8a86b; color: #14110f; border-color: #c8a86b; font-weight: 600; }
@@ -24,12 +24,16 @@
     <main>
       <h1>PoE2 Release Notes Reader — 設定</h1>
 
-      <h2>日本語訳 (Claude API)</h2>
-      <label for="api-key">Anthropic API キー</label>
-      <input id="api-key" type="password" autocomplete="off" placeholder="sk-ant-..." />
-      <p class="hint">キーはこのブラウザーの拡張機能ストレージにだけ保存し、Claude API への翻訳リクエストにだけ使います。キーは <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Claude Console</a> で作成できます。</p>
+      <h2>日本語訳</h2>
+      <label for="provider">翻訳に使うサービス</label>
+      <select id="provider"></select>
+      <label for="api-key"><span id="provider-name"></span> の API キー</label>
+      <input id="api-key" type="password" autocomplete="off" />
+      <p class="hint">キーはこのブラウザーの拡張機能ストレージにだけ保存し、選んだサービスへの翻訳リクエストにだけ使います。キーは <a id="key-link" target="_blank" rel="noopener">このサービスのキー管理ページ</a> で作成できます。サービスごとに別々のキーを保存できます。</p>
       <label for="model">翻訳に使うモデル</label>
-      <select id="model"></select>
+      <input id="model" type="text" list="model-list" autocomplete="off" spellcheck="false" />
+      <datalist id="model-list"></datalist>
+      <p class="hint">候補から選ぶか、モデル名を直接入力できます。空にすると既定のモデルを使います。</p>
       <p class="hint">翻訳には API 利用料がかかります。大きなリリースノートほど高くなります。一度翻訳した結果は保存され、再度の料金はかかりません。</p>
 
       <h2>表示</h2>

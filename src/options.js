@@ -1,4 +1,4 @@
-import { DEFAULT_MODEL, MODELS } from './lib/models.js';
+import { PROVIDERS, SETTINGS_KEYS, readSettings } from './lib/providers.js';
 import { TRANSLATION_PREFIX } from './lib/storage-keys.js';
 
 const $ = (id) => document.getElementById(id);
@@ -22,18 +22,42 @@ async function showCache() {
 }
 
 async function init() {
-  for (const model of MODELS) $('model').append(new Option(model, model));
-  const { apiKey = '', model = DEFAULT_MODEL, autoOpen = true } = await chrome.storage.local.get(['apiKey', 'model', 'autoOpen']);
-  $('api-key').value = apiKey;
-  $('model').value = model;
-  $('auto-open').checked = autoOpen;
+  const stored = await chrome.storage.local.get([...SETTINGS_KEYS, 'autoOpen']);
+  // Keys and models of every service are kept, so switching the service does not lose them.
+  const { provider, apiKeys, models } = readSettings(stored);
+  let shown = provider;
+
+  /** Keep what is typed for the service on screen. */
+  const remember = () => {
+    apiKeys[shown] = $('api-key').value.trim();
+    models[shown] = $('model').value.trim();
+  };
+  const show = (id) => {
+    shown = id;
+    const { label, keyUrl, keyPlaceholder, models: suggestions, defaultModel } = PROVIDERS[id];
+    $('provider-name').textContent = label;
+    $('key-link').href = keyUrl;
+    $('api-key').placeholder = keyPlaceholder;
+    $('api-key').value = apiKeys[id] ?? '';
+    $('model').placeholder = defaultModel;
+    $('model').value = models[id] || defaultModel;
+    $('model-list').replaceChildren(...suggestions.map((model) => new Option(model, model)));
+  };
+
+  for (const [id, { label }] of Object.entries(PROVIDERS)) $('provider').append(new Option(label, id));
+  $('provider').value = provider;
+  $('provider').addEventListener('change', () => {
+    remember();
+    show($('provider').value);
+  });
+  show(provider);
+  $('auto-open').checked = stored.autoOpen ?? true;
 
   $('save').addEventListener('click', async () => {
-    await chrome.storage.local.set({
-      apiKey: $('api-key').value.trim(),
-      model: $('model').value,
-      autoOpen: $('auto-open').checked,
-    });
+    remember();
+    await chrome.storage.local.set({ provider: shown, apiKeys, models, autoOpen: $('auto-open').checked });
+    // Settings of older versions now live in apiKeys / models.
+    await chrome.storage.local.remove(['apiKey', 'model']);
     $('saved').textContent = '保存しました';
     setTimeout(() => ($('saved').textContent = ''), 2000);
   });

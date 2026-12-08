@@ -276,10 +276,10 @@ export function openReader({ post, onClose }) {
 
   const translate = async () => {
     if (translating) return;
-    const { ok, hasKey, error } = await send({ type: 'status' });
+    const { ok, hasKey, providerLabel, error } = await send({ type: 'status' });
     if (!ok) return setStatus(error, { error: true });
     if (!hasKey) {
-      return setStatus('日本語訳には Anthropic API キーの設定が必要です。', {
+      return setStatus(`日本語訳には ${providerLabel} の API キーの設定が必要です。`, {
         action: ['設定を開く', () => send({ type: 'openOptions' })],
       });
     }
