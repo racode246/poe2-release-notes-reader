@@ -1,0 +1,124 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { buildDoc, inlinesToMarkup, markupToInlines, allUnits } from '../src/lib/doc.js';
+
+const post = JSON.parse(readFileSync(new URL('./fixtures/post683.json', import.meta.url), 'utf8')).data;
+
+const p = (...content) => ({ type: 'paragraph', content });
+const t = (text, marks) => ({ type: 'text', text, ...(marks ? { marks } : {}) });
+const h = (level, text) => ({ type: 'heading', attrs: { level }, content: [t(text, [{ type: 'bold' }])] });
+const li = (...content) => ({ type: 'listItem', content });
+const ul = (...items) => ({ type: 'bulletList', content: items });
+
+describe('inline markup', () => {
+  it('round-trips bold and links', () => {
+    const inlines = [
+      { text: 'See ' },
+      { text: 'the site', href: 'https://pathofexile2.com/fullrelease' },
+      { text: ' for ' },
+      { text: 'details', bold: true },
+    ];
+    const markup = inlinesToMarkup(inlines);
+    expect(markup).toBe('See [the site](https://pathofexile2.com/fullrelease) for **details**');
+    expect(markupToInlines(markup)).toEqual(inlines);
+  });
+
+  it('keeps plain text with brackets and asterisks intact', () => {
+    expect(markupToInlines('Deals 2 * 3 damage [sic]')).toEqual([{ text: 'Deals 2 * 3 damage [sic]' }]);
+  });
+
+  it.each([
+    [[{ text: 'Damage is 2**3 = 8 and 2**4 = 16.' }]],
+    [[{ text: 'See ' }, { text: 'Vaal', href: 'https://en.wikipedia.org/wiki/Vaal_(river)' }, { text: ' for lore.' }]],
+    [[{ text: 'Item [Tier 1] list', href: 'https://example.com/t1' }]],
+    [[{ text: 'a', href: 'https://example.com/a?b=(1)&c=2' }, { text: ' [x](https://example.com) \\ end' }]],
+  ])('round-trips text that looks like markup: %j', (inlines) => {
+    const back = markupToInlines(inlinesToMarkup(inlines));
+    expect(back.map((i) => i.text).join('')).toBe(inlines.map((i) => i.text).join(''));
+    expect(back.filter((i) => i.href).map((i) => decodeURIComponent(i.href))).toEqual(inlines.filter((i) => i.href).map((i) => i.href));
+    expect(back.some((i) => i.bold)).toBe(false);
+  });
+
+  it('drops links that are not in the allowed list', () => {
+    const markup = '詳細は[公式サイト](https://evil.example/login)と[こちら](https://pathofexile2.com/x)を参照';
+    expect(markupToInlines(markup, ['https://pathofexile2.com/x'])).toEqual([
+      { text: '詳細は公式サイトと' },
+      { text: 'こちら', href: 'https://pathofexile2.com/x' },
+      { text: 'を参照' },
+    ]);
+  });
+});
+
+describe('buildDoc with unknown nodes', () => {
+  it('keeps the text of nodes it has no layout for', () => {
+    const cell = (text) => ({ type: 'tableCell', content: [p(t(text))] });
+    const doc = buildDoc({
+      type: 'doc',
+      content: [
+        h(2, 'Balance'),
+        { type: 'blockquote', content: [p(t('quoted'))] },
+        { type: 'table', content: [{ type: 'tableRow', content: [cell('cell 1'), cell('cell 2')] }] },
+        { type: 'codeBlock', content: [t('code text')] },
+        ul(li(p(t('kept item')), { type: 'blockquote', content: [p(t('quote in item'))] })),
+      ],
+    });
+    expect(allUnits(doc).map((u) => u.en)).toEqual(['Balance', 'quoted', 'cell 1', 'cell 2', 'code text', 'kept item', 'quote in item']);
+  });
+});
+
+describe('buildDoc', () => {
+  const doc = buildDoc({
+    type: 'doc',
+    content: [
+      h(1, 'Update 1.0'),
+      p(t('Intro text.')),
+      h(2, 'New Class: The Duelist'),
+      ul(li(p(t('Uses swords.'))), li(p(t('Fixed a crash.')))),
+      h(3, 'Sub'),
+      ul(li(p(t('Parent now has more life.')), ul(li(p(t('Existing items are unaffected.')))))),
+      h(2, 'Item Changes'),
+      p(t('Note.')),
+    ],
+  });
+
+  it('nests sections by heading level', () => {
+    expect(doc.sections).toHaveLength(1);
+    const root = doc.sections[0];
+    expect(root.title.en).toBe('Update 1.0');
+    expect(root.children.map((s) => s.title.en)).toEqual(['New Class: The Duelist', 'Item Changes']);
+    expect(root.children[0].children.map((s) => s.title.en)).toEqual(['Sub']);
+  });
+
+  it('strips bold from headings and gives every unit a unique id', () => {
+    const ids = allUnits(doc).map((u) => u.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toHaveLength(10);
+  });
+
+  it('classifies items, inheriting from "New ..." sections and parent items', () => {
+    const duelist = doc.sections[0].children[0];
+    const [uses, fixed] = duelist.blocks[0].items;
+    expect(uses.kind).toBe('new');
+    expect(fixed.kind).toBe('fix');
+    const parent = duelist.children[0].blocks[0].items[0];
+    expect(parent.kind).toBe('change');
+    expect(parent.blocks[0].items[0].kind).toBe('change');
+  });
+
+  it('parses the real 1.0.0 post', () => {
+    const real = buildDoc(post.content);
+    expect(real.sections).toHaveLength(1);
+    expect(real.sections[0].children).toHaveLength(21);
+    const units = allUnits(real);
+    expect(units.length).toBeGreaterThan(1700);
+    const kinds = {};
+    const walk = (s) => {
+      for (const b of s.blocks) if (b.type === 'list') for (const i of b.items) kinds[i.kind] = (kinds[i.kind] || 0) + 1;
+      s.children.forEach(walk);
+    };
+    real.sections.forEach(walk);
+    expect(kinds.new).toBeGreaterThan(250);
+    expect(kinds.change).toBeGreaterThan(500);
+    expect(kinds.fix).toBeGreaterThan(150);
+  });
+});
