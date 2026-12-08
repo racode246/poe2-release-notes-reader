@@ -43,7 +43,7 @@ PoE2 Release Notes Reader (以下「本拡張機能」) は、Path of Exile 2 �
 
 ### 問い合わせ
 
-<!-- TODO: 公開前に連絡先 (メールアドレスまたは issue ページの URL) を書く -->
+GitHub の issue でお問い合わせください: https://github.com/racode246/poe2-release-notes-reader/issues
 
 ---
 
@@ -65,4 +65,4 @@ PoE2 Release Notes Reader ("the extension") is an unofficial Chrome extension th
 
 **Sharing:** apart from the requests above, no data is shared with or sold to third parties.
 
-**Contact:** <!-- TODO: add a contact (email address or issue page URL) before publishing -->
+**Contact:** open an issue at https://github.com/racode246/poe2-release-notes-reader/issues

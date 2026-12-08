@@ -1,5 +1,5 @@
 // Manual integration check (needs network): builds the glossary from the live poe2db / poedb
-// sites and sends one chunk of the fixture post through the real SDK to a local stand-in for
+// sites and sends one chunk of the sample post through the real SDK to a local stand-in for
 // the Claude API, printing the request the extension would send.
 //   node scripts/check-live.mjs
 import { createServer } from 'node:http';
@@ -17,7 +17,7 @@ console.log('glossary terms:', names.length, '| errors:', errors);
 console.log('poe1-only terms:', names.filter((n) => glossary[n].category.startsWith('PoE1')).length);
 for (const term of ['Fireball', 'Divine Orb', 'Energy Shield', 'Headhunter']) console.log(' ', term, '->', glossary[term]);
 
-const post = JSON.parse(readFileSync(new URL('../test/fixtures/post683.json', import.meta.url), 'utf8')).data;
+const post = JSON.parse(readFileSync(new URL('../test/fixtures/sample-post.json', import.meta.url), 'utf8')).data;
 const chunks = chunkUnits(allUnits(buildDoc(post.content)));
 const units = chunks.find((c) => c.some((u) => u.en.startsWith('Fireball:')));
 const terms = createMatcher(glossary)(units.map((u) => u.en).join('\n'));

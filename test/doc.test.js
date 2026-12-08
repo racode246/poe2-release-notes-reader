@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildDoc, inlinesToMarkup, markupToInlines, allUnits } from '../src/lib/doc.js';
 
-const post = JSON.parse(readFileSync(new URL('./fixtures/post683.json', import.meta.url), 'utf8')).data;
+const post = JSON.parse(readFileSync(new URL('./fixtures/sample-post.json', import.meta.url), 'utf8')).data;
 
 const p = (...content) => ({ type: 'paragraph', content });
 const t = (text, marks) => ({ type: 'text', text, ...(marks ? { marks } : {}) });
@@ -105,20 +105,23 @@ describe('buildDoc', () => {
     expect(parent.blocks[0].items[0].kind).toBe('change');
   });
 
-  it('parses the real 1.0.0 post', () => {
-    const real = buildDoc(post.content);
-    expect(real.sections).toHaveLength(1);
-    expect(real.sections[0].children).toHaveLength(21);
-    const units = allUnits(real);
-    expect(units.length).toBeGreaterThan(1700);
-    const kinds = {};
-    const walk = (s) => {
-      for (const b of s.blocks) if (b.type === 'list') for (const i of b.items) kinds[i.kind] = (kinds[i.kind] || 0) + 1;
-      s.children.forEach(walk);
+  it('parses a post in the shape the site API returns', () => {
+    const sample = buildDoc(post.content);
+    expect(sample.sections).toHaveLength(1);
+    const [root] = sample.sections;
+    expect(root.children.map((s) => s.title.en)).toEqual(['New Skills', 'Skill Changes', 'Bug Fixes']);
+    expect(root.children[1].children.map((s) => s.title.en)).toEqual(['Sorceress']);
+    expect(root.blocks).toEqual([
+      { type: 'p', unit: { id: 'u1', en: 'This is a made-up post in the shape the site\'s API returns. See [the overview page](https://example.com/overview) for **details**.' } },
+      { type: 'image', src: 'https://example.com/banner.png', alt: 'Banner' },
+    ]);
+    expect(allUnits(sample)).toHaveLength(14);
+    const kinds = [];
+    const fromBlocks = (blocks) => {
+      for (const b of blocks) if (b.type === 'list') for (const i of b.items) (kinds.push(i.kind), fromBlocks(i.blocks));
     };
-    real.sections.forEach(walk);
-    expect(kinds.new).toBeGreaterThan(250);
-    expect(kinds.change).toBeGreaterThan(500);
-    expect(kinds.fix).toBeGreaterThan(150);
+    const walk = (s) => (fromBlocks(s.blocks), s.children.forEach(walk));
+    sample.sections.forEach(walk);
+    expect(kinds).toEqual(['new', 'new', 'change', 'change', 'change', 'new', 'fix', 'fix']);
   });
 });

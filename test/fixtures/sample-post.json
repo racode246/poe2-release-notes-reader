@@ -1,0 +1,44 @@
+{
+  "data": {
+    "id": 1,
+    "locale": "en_US",
+    "type": "patch_notes",
+    "title": "Sample Update 9.9.9",
+    "content": {
+      "type": "doc",
+      "content": [
+        { "type": "heading", "attrs": { "level": 1 }, "content": [{ "type": "text", "text": "Sample Update 9.9.9", "marks": [{ "type": "bold" }] }] },
+        { "type": "paragraph", "content": [
+          { "type": "text", "text": "This is a made-up post in the shape the site's API returns. See " },
+          { "type": "text", "text": "the overview page", "marks": [{ "type": "link", "attrs": { "href": "https://example.com/overview" } }] },
+          { "type": "text", "text": " for " },
+          { "type": "text", "text": "details", "marks": [{ "type": "bold" }] },
+          { "type": "text", "text": "." }
+        ] },
+        { "type": "image", "attrs": { "src": "https://example.com/banner.png", "alt": "Banner" } },
+        { "type": "heading", "attrs": { "level": 2 }, "content": [{ "type": "text", "text": "New Skills", "marks": [{ "type": "bold" }] }] },
+        { "type": "bulletList", "content": [
+          { "type": "listItem", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Ember Toss: throws a burning coal that deals Fire Damage." }] }] },
+          { "type": "listItem", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Frost Step: a short dash that leaves Chilled Ground." }] }] }
+        ] },
+        { "type": "heading", "attrs": { "level": 2 }, "content": [{ "type": "text", "text": "Skill Changes", "marks": [{ "type": "bold" }] }] },
+        { "type": "heading", "attrs": { "level": 3 }, "content": [{ "type": "text", "text": "Sorceress", "marks": [{ "type": "bold" }] }] },
+        { "type": "bulletList", "content": [
+          { "type": "listItem", "content": [
+            { "type": "paragraph", "content": [{ "type": "text", "text": "Fireball: now deals 20% more Fire Damage." }] },
+            { "type": "bulletList", "content": [
+              { "type": "listItem", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Mana cost is 12 at gem level 1 (previously 10)." }] }] }
+            ] }
+          ] },
+          { "type": "listItem", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Ice Nova no longer Freezes enemies that are already Frozen." }] }] },
+          { "type": "listItem", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Added a new Support Gem for Lightning skills." }] }] }
+        ] },
+        { "type": "heading", "attrs": { "level": 2 }, "content": [{ "type": "text", "text": "Bug Fixes", "marks": [{ "type": "bold" }] }] },
+        { "type": "bulletList", "content": [
+          { "type": "listItem", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Fixed a bug where the map could fail to open." }] }] },
+          { "type": "listItem", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Fixed two client crashes." }] }] }
+        ] }
+      ]
+    }
+  }
+}
