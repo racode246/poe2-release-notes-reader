@@ -1,6 +1,7 @@
 import css from './reader.css';
 import { chunkUnits } from '../lib/chunk.js';
 import { allUnits, buildDoc, markupToInlines } from '../lib/doc.js';
+import { createLightbox } from '../lib/lightbox.js';
 import { filterDoc } from '../lib/filter.js';
 import { translationKey } from '../lib/storage-keys.js';
 
@@ -94,7 +95,19 @@ export function openReader({ post, onClose }) {
         rowEls.set(block.unit.id, el);
         return el;
       }
-      if (block.type === 'image') return h('img', { src: block.src, alt: block.alt, loading: 'lazy' });
+      if (block.type === 'image') {
+        const show = (e) => lightbox.open(block.src, block.alt, e.currentTarget);
+        return h('img', {
+          src: block.src,
+          alt: block.alt,
+          loading: 'lazy',
+          tabindex: '0',
+          role: 'button',
+          title: 'クリックで元のサイズを表示',
+          onclick: show,
+          onkeydown: (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), show(e)),
+        });
+      }
       return h(
         'ul.items',
         {},
@@ -327,6 +340,7 @@ export function openReader({ post, onClose }) {
 
   // ---------- toolbar ----------
   const app = h('div.app', { dataset: { lang: 'en' } });
+  const lightbox = createLightbox(app);
   const langButtons = Object.entries(LANG_LABEL).map(([lang, label]) =>
     h('button', { 'aria-pressed': 'false', onclick: () => setLang(lang) }, label),
   );
@@ -354,6 +368,12 @@ export function openReader({ post, onClose }) {
   };
 
   const onKey = (e) => {
+    if (lightbox.isOpen()) {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      return lightbox.close();
+    }
     if (e.key === '/' && shadow.activeElement !== searchInput) {
       e.preventDefault();
       e.stopPropagation();
