@@ -7,6 +7,8 @@ Path of Exile 2 公式サイトのリリースノート (`https://pathofexile2.c
 - 単語で絞り込めます (空白区切りで AND 検索、`/` キーで検索欄へ移動)。種類 (新規 / 変更 / 修正) でも絞り込めます
 - 原文 / 日本語 / 併記 を切り替えられます。日本語訳は Claude / OpenAI / Gemini のいずれかの API で作り、ゲーム内用語は poe2db (なければ poedb) の日本語名を使います
 
+このリポジトリは、自分でビルドして使うためのものです。非公式のファンメイドツールで、Grinding Gear Games、poe2db / poedb、Anthropic、OpenAI、Google とは関係ありません。
+
 ## インストール
 
 ```powershell
@@ -53,21 +55,6 @@ npm run build
 | `src/lib/translate-common.js` | 全サービス共通の指示文・送る内容・結果の検査 |
 | `src/lib/translate.js` | Claude への翻訳リクエスト (SDK) |
 | `src/lib/translate-http.js` | OpenAI / Gemini への翻訳リクエスト (fetch) |
-
-## 公開する (Chrome ウェブストア)
-
-```powershell
-npm run package
-```
-
-`release/poe2-release-notes-reader-<バージョン>.zip` ができます。これをデベロッパー ダッシュボードにアップロードします。
-
-- バージョンは `package.json` の `version` だけを書き換えます (ビルド時に manifest へ反映します)
-- ストアに入力する文面と申請前の確認項目は [docs/store-listing.md](docs/store-listing.md) にあります
-- プライバシーポリシーは [PRIVACY.md](PRIVACY.md) です
-- アイコンは `node scripts/make-icons.mjs` で作り直せます
-
-本拡張機能は非公式のファンメイドツールです。Grinding Gear Games、poe2db / poedb、Anthropic、OpenAI、Google とは関係ありません。
 
 ## 開発
 
