@@ -6,7 +6,6 @@
   "description": "Chrome extension: read Path of Exile 2 release notes in a structured EN/JA reader",
   "scripts": {
     "build": "node build.mjs",
-    "package": "node build.mjs && node scripts/package.mjs",
     "test": "vitest run"
   },
   "dependencies": {
