@@ -45,6 +45,21 @@ npm run build
 | `src/lib/filter.js` | 絞り込みの判定 |
 | `src/lib/translate.js` | 翻訳リクエスト (用語集つき、構造化出力) |
 
+## 公開する (Chrome ウェブストア)
+
+```powershell
+npm run package
+```
+
+`release/poe2-release-notes-reader-<バージョン>.zip` ができます。これをデベロッパー ダッシュボードにアップロードします。
+
+- バージョンは `package.json` の `version` だけを書き換えます (ビルド時に manifest へ反映します)
+- ストアに入力する文面と申請前の確認項目は [docs/store-listing.md](docs/store-listing.md) にあります
+- プライバシーポリシーは [PRIVACY.md](PRIVACY.md) です
+- アイコンは `node scripts/make-icons.mjs` で作り直せます
+
+本拡張機能は非公式のファンメイドツールです。Grinding Gear Games、poe2db / poedb、Anthropic とは関係ありません。
+
 ## 開発
 
 ```powershell
