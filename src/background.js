@@ -99,3 +99,6 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   );
   return true;
 });
+
+// The toolbar icon opens the settings (the reader itself lives on the release-note pages).
+chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
