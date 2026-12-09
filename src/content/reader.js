@@ -1,6 +1,7 @@
 import css from './reader.css';
 import { chunkUnits } from '../lib/chunk.js';
 import { allUnits, buildDoc, markupToInlines } from '../lib/doc.js';
+import { isJapanese } from '../lib/language.js';
 import { createLightbox } from '../lib/lightbox.js';
 import { filterDoc } from '../lib/filter.js';
 import { hasWrongModifier } from '../lib/modifiers.js';
@@ -53,7 +54,7 @@ async function send(message) {
 export function openReader({ post, onClose }) {
   const doc = buildDoc(post.content);
   const units = allUnits(doc);
-  const sourceIsJapanese = /^ja/i.test(post.locale ?? '');
+  const sourceIsJapanese = isJapanese(units);
   const cacheKey = translationKey(post.id, post.content);
   /** @type {Record<string, string>} Japanese markup by unit id */
   const ja = {};
